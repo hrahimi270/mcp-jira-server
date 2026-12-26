@@ -10,19 +10,23 @@ This fork extends the 12 tools in [edrich13/mcp-jira-server](https://github.com/
 
 ## Install with an agent
 
-Copy this prompt into a coding agent with terminal access on the machine that runs your MCP client.
+This prompt works for both first-time installs and upgrades. Copy it into a coding agent with terminal access on the machine that runs your MCP client.
 
 ```text
-Install https://github.com/hrahimi270/mcp-jira-server from source as my Jira
-MCP server. Use my current MCP client. If unclear, ask which client to configure.
-Check Git and Node.js 22+ with npm. Clone into a dedicated local directory.
-Preserve any existing checkout and uncommitted work. Record the commit SHA.
+Install the Jira MCP server from https://github.com/hrahimi270/mcp-jira-server
+using the GitHub source, not the published npm package. Identify my MCP client
+or ask which one to configure if unclear. Check for Git, Node.js 22+ and npm.
+Build in a fresh directory without overwriting existing files. Record the commit SHA.
 Run npm ci --ignore-scripts and npm test. Stop if either fails.
-Back up the client configuration privately. Change only the Jira stdio entry
-to use the absolute Node executable and the absolute path to build/index.js.
-Do not install the npm package. Keep existing JIRA_BASE_URL, JIRA_PAT and
-optional settings. If missing, guide me to set them securely outside chat.
-Never print, commit or send my token. Do not modify Jira.
+
+Check whether the client already has a Jira MCP server configured.
+- First install: create the client config if missing and add a Jira stdio server.
+  Guide me through setting JIRA_BASE_URL and JIRA_PAT securely outside chat.
+- Upgrade: update only the selected Jira server.
+  Preserve credentials and optional settings. Ask which server if several match.
+In both cases, privately back up any existing config before editing, preserve unrelated
+entries and use absolute paths for the Node executable and build/index.js.
+Never print, commit or send my token in chat. Do not modify Jira.
 Verify tools/list returns 19 tools including jira_download_attachment and
 jira_add_worklog. If credentials are configured, call jira_get_current_user.
 Report the result, any restart needed, and how to roll back.
