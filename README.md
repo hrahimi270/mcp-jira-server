@@ -1,7 +1,7 @@
 # MCP Jira Server for Self-Hosted Jira
 
 A Model Context Protocol (MCP) server for interacting with self-hosted Jira instances using Personal Access Token (PAT) authentication.
-## Fork 1.1.0
+## Fork 1.1.1
 
 This fork exposes 19 tools. Use a local build to run these extensions. The upstream npm package does not include them.
 

@@ -150,11 +150,13 @@ export async function operate(config: JiraConfig, name: string, args: Args) {
     case 'jira_download_attachment': {
       const id = string(args.attachmentId);
       if (!/^[1-9][0-9]*$/.test(id)) throw Error('Invalid attachment ID');
-      const meta = await api('attachment/' + id);
+      const metadataUrl = endpoint(base, '/rest/api/2/attachment/' + id, undefined);
+      const meta = await request(metadataUrl, 'GET');
+      const matchesId = meta.id == null ? meta.self === metadataUrl.href : String(meta.id) === id;
       const url = new URL(meta.content, base + '/');
       const prefix = root.pathname.replace(/\/$/, '') + '/secure/attachment/' + id + '/';
       if (url.origin !== root.origin || !url.pathname.startsWith(prefix) || url.username || url.password ||
-          meta.size > limit || String(meta.id) !== id) throw Error('Unexpected attachment source, ID or size');
+          meta.size > limit || !matchesId) throw Error('Unexpected attachment source, ID or size');
       const dest = join(await directory(), filename(args.fileName ?? meta.filename));
       const bytes: Buffer = await request(url, 'GET', undefined, true);
       if (bytes.length !== meta.size) throw Error('Attachment size mismatch');

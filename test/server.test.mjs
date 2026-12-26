@@ -17,6 +17,20 @@ test('Jira MCP with a local fake Jira context path', async t => {
     for await (const c of req) chunks.push(c);
     calls.push({ path:req.url, method:req.method, headers:req.headers, body:Buffer.concat(chunks) });
     res.setHeader('content-type','application/json');
+    // Jira Server can omit id and identify the attachment via self.
+    const match = req.url.match(/\/attachment\/(14|15|16|17)$/);
+    if (match) {
+      const id = match[1];
+      const meta = {
+        filename: id + '.bin', size: bytes.length,
+        content: base + '/secure/attachment/' + id + '/out.bin',
+        self: base + '/rest/api/2/attachment/' + id
+      };
+      if (id === '15') meta.self = base + '/rest/api/2/attachment/150';
+      if (id === '16') meta.id = '99';
+      if (id === '17') delete meta.self;
+      return res.end(JSON.stringify(meta));
+    }
     if (req.url.endsWith('/attachment/13')) return res.end(JSON.stringify({id:'13', filename:'other', size:4,content:'https://example.invalid/secure/attachment/13/a'}));
     if (req.url.endsWith('/attachment/12')) return res.end(JSON.stringify({id:'12', filename:'out.bin',size:4,content:base+'/secure/attachment/12/out.bin'}));
     if (req.url.endsWith('/out.bin')) return res.end(bytes);
@@ -57,6 +71,12 @@ test('Jira MCP with a local fake Jira context path', async t => {
   assert.equal(calls.at(-1).headers['x-atlassian-token'],'no-check');
   await symlink('file.bin',join(folder,'link'));
   for (const fileName of ['link','../private','/etc/passwd','.env']) await call('jira_upload_attachment',{issueKey,fileName},true);
+  await call('jira_download_attachment',{attachmentId:'14'});
+  assert.deepEqual(await readFile(join(folder,'14.bin')),bytes);
+  for (const attachmentId of ['15','16','17']) {
+    await call('jira_download_attachment',{attachmentId},true);
+    assert.equal(calls.at(-1).path,'/jira/rest/api/2/attachment/' + attachmentId);
+  }
   await call('jira_download_attachment',{attachmentId:'12'});
   await call('jira_download_attachment',{attachmentId:'12'},true);
   await call('jira_download_attachment',{attachmentId:'13'},true);
