@@ -5,6 +5,14 @@ All notable changes to the MCP Jira Server project will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.1.1 (source only)
+
+- Accept Jira attachment metadata without an ID when the exact self URL verifies the requested attachment.
+
+## 1.1.0 (source only)
+
+- Add worklogs, file upload and download, issue linking, and general Jira REST tools.
+
 ## [1.0.3] - 2026-01-27
 
 ### Added

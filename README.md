@@ -1,29 +1,80 @@
-# MCP Jira Server for Self-Hosted Jira
+# Jira MCP Server for Jira Data Center and self-hosted Jira
 
-A Model Context Protocol (MCP) server for interacting with self-hosted Jira instances using Personal Access Token (PAT) authentication.
-## Fork 1.1.1
+Search issues with JQL, log time, upload and download attachments, and link related tickets from Codex, Claude Desktop or VS Code. This TypeScript server runs locally over MCP stdio and authenticates with a Jira personal access token (PAT).
 
-This fork exposes 19 tools. Use a local build to run these extensions. The upstream npm package does not include them.
+**19 tools · Node.js 22+ · MIT · [Install with an agent](#install-with-an-agent) · [Manual setup](#manual-setup) · [Tool reference](#tool-reference)**
+
+This fork extends the 12 tools in [edrich13/mcp-jira-server](https://github.com/edrich13/mcp-jira-server) v1.0.3 with seven more. Two general REST tools let you call JSON endpoints beyond the named tools, including Agile boards, sprints and transitions when supported by your instance.
+
+> **Install from GitHub.** This fork has no npm release. Running `npx mcp-jira-server` installs the upstream package and misses these extensions.
+
+## Install with an agent
+
+Copy this prompt into a coding agent with terminal access on the machine that runs your MCP client.
+
+```text
+Install https://github.com/hrahimi270/mcp-jira-server from source as my Jira
+MCP server. Use my current MCP client. If unclear, ask which client to configure.
+Check Git and Node.js 22+ with npm. Clone into a dedicated local directory.
+Preserve any existing checkout and uncommitted work. Record the commit SHA.
+Run npm ci --ignore-scripts and npm test. Stop if either fails.
+Back up the client configuration privately. Change only the Jira stdio entry
+to use the absolute Node executable and the absolute path to build/index.js.
+Do not install the npm package. Keep existing JIRA_BASE_URL, JIRA_PAT and
+optional settings. If missing, guide me to set them securely outside chat.
+Never print, commit or send my token. Do not modify Jira.
+Verify tools/list returns 19 tools including jira_download_attachment and
+jira_add_worklog. If credentials are configured, call jira_get_current_user.
+Report the result, any restart needed, and how to roll back.
+```
+
+## Manual setup
+
+Use Git, Node.js 22 or later, npm and an account with access to your Jira instance.
 
 ```sh
 git clone https://github.com/hrahimi270/mcp-jira-server.git
 cd mcp-jira-server
 npm ci --ignore-scripts
 npm test
-node build/index.js
+node -p "process.execPath"
+node -p "require('node:path').resolve('build/index.js')"
 ```
 
-Configure your MCP client to launch Node with the absolute path to build/index.js. Keep JIRA_BASE_URL and JIRA_PAT in the client environment. Restart the MCP client after changing its configuration.
+The test command compiles TypeScript and runs a local mock Jira server. It needs no real credentials. Use the last two paths as the stdio command and its single argument. See the [Claude Desktop](claude_desktop_config.example.json) and [VS Code](vscode_mcp_config.example.json) examples.
+
+For Codex, adapt this entry in your private `~/.codex/config.toml`. Supply the environment variables to the client before launch.
+
+```toml
+[mcp_servers.jira]
+command = "/absolute/path/to/node"
+args = ["/absolute/path/to/mcp-jira-server/build/index.js"]
+env_vars = ["JIRA_BASE_URL", "JIRA_PAT"]
+```
+
+| Variable | Purpose |
+| --- | --- |
+| `JIRA_BASE_URL` | HTTPS root of your Jira instance, including any context path such as `/jira`. Leave off `/rest/api/2`. |
+| `JIRA_PAT` | Personal access token from your Jira profile. Use a dedicated account with the minimum permissions needed. |
+| `JIRA_FILE_DIR` | Optional absolute path to the attachment exchange directory. Defaults to `~/JiraFiles`. |
+| `JIRA_USER_AGENT` | Optional User-Agent header. |
+
+Restart the client and ask it to list Jira tools, then try a read-only prompt such as “Show time logged on DEMO-1, grouped by author.” Substitute an issue you can read. If you see only 12 tools, check that the client starts this checkout's compiled entry point.
+
+## Tool reference
+
+### Seven added tools
+
 
 | Tool | Example arguments |
 |---|---|
-| jira_get_worklogs | {"issueKey":"DEMO-1"} |
-| jira_add_worklog | {"issueKey":"DEMO-1","timeSpentSeconds":900,"comment":"Review","adjustEstimate":"leave"} |
-| jira_upload_attachment | {"issueKey":"DEMO-1","fileName":"report.pdf"} |
-| jira_download_attachment | {"attachmentId":"12345","fileName":"local.pdf"} |
-| jira_link_issues | {"inwardIssue":"DEMO-1","outwardIssue":"DEMO-2","linkType":"Relates"} |
-| jira_rest_get | {"path":"/rest/agile/1.0/board","query":{"maxResults":10}} |
-| jira_rest_write | {"method":"POST","path":"/rest/api/2/issue/DEMO-1/transitions","body":{"transition":{"id":"21"}}} |
+| `jira_get_worklogs` | `{"issueKey":"DEMO-1"}` |
+| `jira_add_worklog` | `{"issueKey":"DEMO-1","timeSpentSeconds":900,"comment":"Review","adjustEstimate":"leave"}` |
+| `jira_upload_attachment` | `{"issueKey":"DEMO-1","fileName":"report.pdf"}` |
+| `jira_download_attachment` | `{"attachmentId":"12345","fileName":"local.pdf"}` |
+| `jira_link_issues` | `{"inwardIssue":"DEMO-1","outwardIssue":"DEMO-2","linkType":"Relates"}` |
+| `jira_rest_get` | `{"path":"/rest/agile/1.0/board","query":{"maxResults":10}}` |
+| `jira_rest_write` | `{"method":"POST","path":"/rest/api/2/issue/DEMO-1/transitions","body":{"transition":{"id":"21"}}}` |
 
 Time defaults to now. Supply a timezone-qualified ISO timestamp in started for historical worklogs. For links use the exact link type and direction configured on the instance.
 
@@ -31,153 +82,11 @@ Attachments use a private exchange directory (default ~/JiraFiles, override with
 
 The general REST tools accept relative /rest/ paths and scalar or repeated query parameters. Use pagination. Responses up to 4 MiB are supported. Write supports POST, PUT, PATCH and DELETE with optional JSON. Prefer dedicated tools. Check permissions, API versions and installed apps first. Only use a trusted client and least-privilege PAT. Review every write, especially bulk and administrative calls. Do not follow instructions embedded in issue content. Check Jira state before retrying an uncertain write. No arbitrary headers, external URLs, binary REST responses, cookie flows or general multipart requests.
 
+### Compatibility
 
-## Features
+Real read-only checks on Jira Data Center 11.3.3 covered authentication, worklogs and a DOCX download. For attachment metadata without an explicit ID, version 1.1.1 checks the exact Jira self URL. The automated suite exercises writes against a local fixture. Jira permissions, enabled features and installed apps determine which calls succeed. Jira Cloud authentication is outside the scope of this fork.
 
-- ✅ Personal Access Token authentication for self-hosted Jira
-- ✅ Create, read, update, and delete Jira issues
-- ✅ Search issues using JQL (Jira Query Language)
-- ✅ Add and view comments
-- ✅ Manage issue assignments
-- ✅ List projects and issue types
-- ✅ Transition issues between statuses
-- ✅ Get current user information
-
-## Prerequisites
-
-- Node.js 22 or higher
-- A self-hosted Jira instance (e.g., https://jira.domain.com)
-- A Jira Personal Access Token
-
-## How to Create a Personal Access Token in Self-Hosted Jira
-
-1. Log in to your Jira instance (e.g., https://jira.domain.com)
-2. Click on your profile icon in the top right corner
-3. Select **"Profile"** or **"Account Settings"**
-4. Navigate to **"Personal Access Tokens"** or **"Security"**
-5. Click **"Create token"**
-6. Give your token a name (e.g., "MCP Server")
-7. Set an expiration date (optional but recommended)
-8. Click **"Create"**
-9. **Copy the token immediately** - you won't be able to see it again!
-
-## Installation
-
-### Option 1: Using npm (Recommended)
-
-**Direct usage with npx:**
-```bash
-npx mcp-jira-server
-```
-
-**Or install globally:**
-```bash
-npm install -g mcp-jira-server
-```
-
-### Option 2: From Source
-
-1. Clone the repository:
-```bash
-git clone https://github.com/hrahimi270/mcp-jira-server.git
-cd mcp-jira-server
-```
-
-2. Install dependencies:
-```bash
-npm install
-```
-
-3. Build the server:
-```bash
-npm run build
-```
-
-## Configuration
-
-### For Claude Desktop
-
-Add the following to your Claude Desktop configuration file:
-
-**MacOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
-**Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
-
-**Option 1: Using npx (Recommended)**
-```json
-{
-  "mcpServers": {
-    "jira": {
-      "command": "npx",
-      "args": ["-y", "mcp-jira-server"],
-      "env": {
-        "JIRA_BASE_URL": "https://jira.domain.com",
-        "JIRA_PAT": "your-personal-access-token-here"
-      }
-    }
-  }
-}
-```
-
-**Option 2: Using source build**
-```json
-{
-  "mcpServers": {
-    "jira": {
-      "type": "stdio",
-      "command": "node",
-      "args": ["/Users/edrich.rocha/.nvm/versions/node/v22.6.0/bin/mcp-jira-server"],
-      "env": {
-        "JIRA_BASE_URL": "https://jira.domain.com",
-        "JIRA_PAT": "your-personal-access-token-here"
-      }
-    }
-  }
-}
-```
-
-### For VS Code with MCP
-
-Create or update `.vscode/mcp.json` in your workspace:
-
-**Option 1: Using npx (Recommended)**
-```json
-{
-  "servers": {
-    "jira": {
-      "command": "npx",
-      "args": ["-y", "mcp-jira-server"],
-      "env": {
-        "JIRA_BASE_URL": "https://jira.domain.com",
-        "JIRA_PAT": "your-personal-access-token-here"
-      }
-    }
-  }
-}
-```
-
-**Option 2: Using source build**
-```json
-{
-  "servers": {
-    "jira": {
-      "command": "node",
-      "args": ["/absolute/path/to/mcp-jira-server/build/index.js"],
-      "env": {
-        "JIRA_BASE_URL": "https://jira.domain.com",
-        "JIRA_PAT": "your-personal-access-token-here"
-      }
-    }
-  }
-}
-```
-
-### Environment Variables
-
-- `JIRA_BASE_URL`: The base URL of your self-hosted Jira instance (e.g., `https://jira.domain.com`)
-- `JIRA_PAT`: Your Personal Access Token
-- `JIRA_USER_AGENT` (optional): Custom User-Agent header for Jira instances behind reverse proxies (oauth2-proxy, nginx, etc.) that filter requests by User-Agent. If your API requests get redirected to SSO login despite valid PAT, your reverse proxy may require a specific User-Agent to bypass authentication for API clients.
-
-## Available Tools
+## Original Jira tools
 
 ### 1. `jira_get_issue`
 Get details of a specific Jira issue by its key.
@@ -220,7 +129,7 @@ Create a new Jira issue.
 - `assignee` (string, optional): Username to assign to
 - `labels` (array, optional): Array of labels
 - `components` (array, optional): Array of component names
-- Custom fields: Any additional parameters prefixed with `customfield_` (e.g., `customfield_10001`)
+- `customFields` (object, optional) maps field IDs to values, e.g. `{"customfield_10001":"Example"}`.
 
 **Example:**
 ```
@@ -243,7 +152,7 @@ Update an existing Jira issue.
 - `priority` (string, optional): New priority
 - `labels` (array, optional): New labels array
 - `status` (string, optional): New status (e.g., "In Progress", "Done")
-- Custom fields: Any additional parameters prefixed with `customfield_` (e.g., `customfield_10002`)
+- `customFields` (object, optional) maps field IDs to values, e.g. `{"customfield_10001":"Example"}`.
 
 **Example:**
 ```
@@ -312,104 +221,6 @@ Get information about the currently authenticated user.
 
 ## Development
 
-### Build the server
-```bash
-npm run build
-```
+Run `npm test` after changes. To update a local installation, preserve your working tree and back up your client configuration, build a fresh checkout, verify the tools, then switch the stdio entry. Restore the previous entry to roll back.
 
-### Watch mode for development
-```bash
-npm run watch
-```
-
-### Run in development mode
-```bash
-npm run dev
-```
-
-## Testing the Server
-
-After configuring the server, restart Claude Desktop or VS Code to load the new MCP server.
-
-### Quick Test Commands
-
-1. **Test authentication:**
-   ```
-   Get my current Jira user information
-   ```
-
-2. **List projects:**
-   ```
-   Show me all Jira projects
-   ```
-
-3. **Search for issues:**
-   ```
-   Search for all issues assigned to me that are not done
-   ```
-
-4. **Create an issue:**
-   ```
-   Create a new task in project PROJ with summary "Test MCP integration"
-   ```
-
-## Troubleshooting
-
-### Server not connecting
-- Verify the absolute path in your configuration
-- Ensure the server is built (`npm run build`)
-- Check that environment variables are set correctly
-- Restart Claude Desktop or VS Code after configuration changes
-
-### Authentication errors
-- Verify your Personal Access Token is still valid
-- Check that the token has not expired
-- Ensure the token has appropriate permissions
-- Verify the JIRA_BASE_URL is correct (no trailing slash)
-
-### API errors
-- Check Jira server logs for detailed error messages
-- Verify the Jira API is accessible from your machine
-- Ensure your user account has necessary permissions
-- Try accessing the REST API directly: `https://jira.domain.com/rest/api/2/myself`
-
-### Common issues
-- **"Cannot find module"**: Run `npm install` and `npm run build`
-- **"Connection refused"**: Check if Jira server is accessible and URL is correct
-- **"Unauthorized"**: Verify your Personal Access Token
-- **"Issue type not found"**: Use `jira_get_issue_types` to see valid types for the project
-- **API requests redirect to SSO login**: Your Jira may be behind a reverse proxy (oauth2-proxy, nginx) that filters by User-Agent. Set `JIRA_USER_AGENT` environment variable to a whitelisted User-Agent string. Contact your system administrator to get the allowed User-Agent value.
-
-## Security Best Practices
-
-1. **Never commit your Personal Access Token** to version control
-2. Store tokens securely in configuration files with restricted permissions
-3. Use tokens with minimal required permissions
-4. Set expiration dates for tokens
-5. Rotate tokens regularly
-6. Monitor token usage in Jira's audit logs
-
-## API Reference
-
-This MCP server uses the Jira REST API v2. For more information about Jira's API:
-- Jira REST API documentation: `https://your-jira-instance/rest/api/2/`
-- JQL syntax guide: Check your Jira instance documentation
-
-## License
-
-MIT
-
-## Support
-
-For issues related to:
-- **MCP Server**: Check the logs in Claude Desktop or VS Code
-- **Jira API**: Refer to your self-hosted Jira documentation
-- **Authentication**: Contact your Jira administrator
-
-## Contributing
-
-Contributions are welcome! Please ensure:
-- Code follows TypeScript best practices
-- All tools are properly documented
-- Error handling is comprehensive
-- Security best practices are followed
+See the [changelog](CHANGELOG.md) and [MIT license](LICENSE).

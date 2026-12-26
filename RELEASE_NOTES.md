@@ -1,3 +1,5 @@
+> Historical upstream document. See the [current fork installation guide](README.md#install-with-an-agent) for the 19-tool build.
+
 # MCP Jira Server - Release Notes
 
 ## 🚀 Version 1.0.3 - January 27, 2026

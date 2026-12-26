@@ -1,3 +1,5 @@
+> Historical upstream document. See the [current fork installation guide](README.md#install-with-an-agent) for the 19-tool build.
+
 # 🚀 MCP Jira Server v1.0.2 - Release Summary
 
 ## 🎉 First Public Release!

@@ -1,3 +1,5 @@
+> Historical upstream document. See the [current fork installation guide](README.md#install-with-an-agent) for the 19-tool build.
+
 # Jira MCP Server Connection Test Results
 
 **Test Date**: October 8, 2025  

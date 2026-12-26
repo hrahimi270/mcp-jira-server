@@ -1,3 +1,5 @@
+> Historical upstream document. See the [current fork installation guide](README.md#install-with-an-agent) for the 19-tool build.
+
 # MCP Jira Server - Project Summary
 
 ## 📋 What Was Built

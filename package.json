@@ -1,7 +1,7 @@
 {
   "name": "mcp-jira-server",
   "version": "1.1.1",
-  "description": "MCP server for self-hosted Jira instance with Personal Access Token authentication",
+  "description": "Jira MCP server for self-hosted Jira and Jira Data Center with JQL, worklogs, attachment upload and download, issue links and REST API access.",
   "type": "module",
   "main": "build/index.js",
   "bin": {
@@ -20,7 +20,18 @@
     "self-hosted",
     "model-context-protocol",
     "claude",
-    "ai-assistant"
+    "ai-assistant",
+    "mcp-server",
+    "jira-mcp",
+    "jira-data-center",
+    "jira-rest-api",
+    "jira-server",
+    "jql",
+    "worklog",
+    "attachments",
+    "issue-linking",
+    "codex",
+    "vscode"
   ],
   "author": "edrich13",
   "license": "MIT",
