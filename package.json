@@ -1,6 +1,6 @@
 {
   "name": "mcp-jira-server",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "description": "MCP server for self-hosted Jira instance with Personal Access Token authentication",
   "type": "module",
   "main": "build/index.js",
@@ -11,7 +11,8 @@
     "build": "tsc",
     "watch": "tsc --watch",
     "prepare": "npm run build",
-    "dev": "tsx src/index.ts"
+    "dev": "tsx src/index.ts",
+    "test": "npm run build && node --test test/*.test.mjs"
   },
   "keywords": [
     "mcp",
@@ -25,11 +26,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/edrich13/mcp-jira-server.git"
+    "url": "git+https://github.com/hrahimi270/mcp-jira-server.git"
   },
-  "homepage": "https://github.com/edrich13/mcp-jira-server#readme",
+  "homepage": "https://github.com/hrahimi270/mcp-jira-server#readme",
   "bugs": {
-    "url": "https://github.com/edrich13/mcp-jira-server/issues"
+    "url": "https://github.com/hrahimi270/mcp-jira-server/issues"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.4",
@@ -44,5 +45,8 @@
     "build/**/*",
     "README.md",
     "LICENSE"
-  ]
+  ],
+  "engines": {
+    "node": ">=22"
+  }
 }

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { operations, operate } from './operations.js';
 
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
@@ -54,6 +55,7 @@ function getJiraClient(): JiraClient {
 
 // Define tools
 const tools: Tool[] = [
+  ...operations,
   {
     name: 'jira_get_issue',
     description: 'Get details of a specific Jira issue by its key (e.g., PROJ-123)',
@@ -300,7 +302,7 @@ const tools: Tool[] = [
 const server = new Server(
   {
     name: 'mcp-jira-server',
-    version: '1.0.0',
+    version: '1.1.0',
   },
   {
     capabilities: {
@@ -321,6 +323,11 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
   try {
     const { name, arguments: args = {} } = request.params;
 
+    if (operations.some(tool => tool.name === name)) {
+      getJiraClient();
+      const value = await operate({baseUrl: JIRA_BASE_URL!, personalAccessToken: JIRA_PAT!, userAgent: JIRA_USER_AGENT}, name, args);
+      return { content: [{ type: 'text', text: JSON.stringify(value) }] };
+    }
     switch (name) {
       case 'jira_get_issue': {
         const issue = await getJiraClient().getIssue(args.issueKey as string);
